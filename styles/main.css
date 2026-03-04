@@ -1,0 +1,143 @@
+[data-tool="Wog Dummy"] {
+    display: none !important;
+}
+
+.wog-birthday-hero-point-toggle {
+    cursor: pointer;
+    margin-left: 0.4rem;
+}
+
+.wog-display-root {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+.wog-encounter-header {
+    border-bottom: solid;
+    margin-bottom: 0.5rem;
+}
+
+.wog-encounter-image {
+    height: 100%;
+    max-height: 100%;
+}
+
+.wog-encounter-image-container {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 0.375rem;
+    margin: 1rem;
+    padding: 1rem;
+}
+
+.wog-encounter-tracker {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 0.375rem;
+    display: flex;
+    flex-direction: column;
+    margin: 1rem;
+    padding: 1rem;
+    width: 40%;
+}
+
+.wog-focused-actor {
+    background-color: rgba(0, 0, 0, 0.6);
+    border: white solid 0.2rem;
+    border-radius: 0 0 1rem 1rem;
+    border-top: 0;
+    display: flex;
+    font-family: var(--font-h1);
+    flex-direction: column;
+    flex-grow: 0;
+    font-size: 4rem;
+    padding: 0 1rem 1rem 1rem;
+    place-items: center;
+}
+
+.wog-hidden {
+    display: none !important;
+}
+
+.wog-sidbar-tabs:not(:hover) {
+    opacity: 0;
+}
+
+.wog-tracker-col-content {
+    align-content: center;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    height: 4.5rem;
+    padding-left: 0.75rem;
+}
+
+.wog-tracker-col-icon {
+    border-radius: 0.375rem;
+    height: 4.5rem;
+    object-fit: cover;
+    place-items: center;
+    width: 4.5rem;
+}
+
+.wog-tracker-col-init {
+    align-content: center;
+    text-align: right;
+    width: 3rem;
+}
+
+.wog-tracker-combatant {
+  border: rgba(0, 0, 0, 0) solid 2px;
+  border-radius: 6px;
+  color: var(--color-text-emphatic);
+  display: flex;
+  font-family: var(--font-h1);
+  font-size: var(--font-h1-size);
+  padding: 0.25rem 0.5rem 0.25rem 0.5rem
+}
+.wog-tracker-combatant.active-enemy {
+  background: rgba(231, 33, 36, 0.1);
+  border-color: #ae6b0c;
+}
+.wog-tracker-combatant.active-friend {
+  background: rgba(67, 223, 223, 0.1);
+  border-color: #43dfdf;
+}
+.wog-tracker-combatant.active-neutral {
+  background: rgba(241, 216, 54, 0.1);
+  border-color: #f1d836;
+}
+
+.wog-tracker-combatants {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    max-height: 100%;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.wog-tracker-health-bar {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    gap: 0.125rem;
+}
+
+.wog-tracker-health-block {
+    background-color: rgba(128, 128, 128, 0.5);
+    border-radius: 0.25rem;
+    flex-grow: 1;
+    height: 0.313rem;
+}
+.wog-tracker-health-block.harmed {
+    background-color: rgba(226, 218, 74, 0.8);
+}
+.wog-tracker-health-block.healthy {
+    background-color: rgba(8, 239, 54, 0.8);
+}
+.wog-tracker-health-block.hurt {
+    background-color: rgba(255, 0, 0, 0.8);
+}

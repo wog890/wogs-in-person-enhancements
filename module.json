@@ -8,7 +8,7 @@
     },
     "systems": ["pf2e"],
     "description": "A module to add varios features to improve playability for people utilizing Foundry VTT while playing in person. Generally assumes that you are playing with a TV or projector to present the game board and an optional additional display screen visible to all players.",
-    "esmodules": ["scripts/main.js"],
+    "esmodules": ["scripts/main.js", "scripts/libwrapper/shim.js"],
     "styles": ["styles/main.css"],
     "authors": [
         {
@@ -22,6 +22,15 @@
     "socket": true,
     "relationships": {
         "requires": [
+            {
+                "id": "lib-wrapper",
+                "type": "module",
+                "manifest": "https://github.com/ruipin/fvtt-lib-wrapper/releases/download/v1.13.4.0/module.json",
+                "compatibility": {
+                    "minimum": "1.13.4.0",
+                    "verified": "1.13.4.0"
+                }
+            },
             {
                 "id": "popout",
                 "type": "module",

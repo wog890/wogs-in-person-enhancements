@@ -1,0 +1,73 @@
+<div class="wog-display-root" style="background-image: url('{{splashImg}}')">
+    {{#if combatActive}}
+        <div class="wog-encounter-tracker">
+            <h1 class="wog-encounter-header">Encounter - Round {{combat.round}}</h1>
+
+            <section class="wog-tracker-combatants">
+                {{#each combatants}}
+                    <div class="wog-tracker-combatant {{#if hidden}}hidden{{/if}} {{activeType}}">
+                        <img class="wog-tracker-col-icon" src="{{img}}" />
+                        <div class="wog-tracker-col-content">
+                            <div style="display: flex; gap: 0.625rem;">
+                                {{name}}
+                                <div style="display: flex; place-items: center;">
+                                    {{#if isPlayer}}
+                                        <div style="font-size: 1.4rem;">
+                                            <span style="display: flex; gap: 0.4rem;">
+                                                {{#if heroPoints.birthday}}<i class="fa-solid fa-cake-candles"></i>{{/if}}
+                                                {{#if heroPoints.one}}<i class="fa-sharp fa-light fa-dice-d20"></i>{{/if}}
+                                                {{#if heroPoints.two}}<i class="fa-sharp fa-light fa-dice-d20"></i>{{/if}}
+                                                {{#if heroPoints.three}}<i class="fa-sharp fa-light fa-dice-d20"></i>{{/if}}
+                                            </span>
+                                        </div>
+                                    {{/if}}
+                                </div>
+                            </div>
+                            {{#if showHP}}
+                                <div class="wog-tracker-health-bar">
+                                    {{#each healthBar}}
+                                        <div class="wog-tracker-health-block {{type}}"></div>
+                                    {{/each}}
+                                </div>
+                            {{/if}}
+                        </div>
+                        <div class="wog-tracker-col-init">{{initiative}}</div>
+                    </div>
+                {{/each}}
+            </section>
+        </div>
+        <div style="flex-grow: 1;"></div>
+        {{#if hasFocusedImg}}
+            <div class="wog-encounter-image-container">
+                <img class="wog-encounter-image" src="{{focusedImg}}" />
+            </div>
+        {{/if}}
+    {{else}}
+        <div style="display: flex; flex-direction: column; flex-grow: 1;">
+            <div style="display: flex;">
+                {{#each focusedPlayerActors}}
+                    <div style="flex-grow: 0.5;"></div>
+                    <div class="wog-focused-actor">
+                        {{name}}
+                        <div style="font-size: 1.4rem;">
+                            {{#if heroPoints.birthday}}<i class="fa-solid fa-cake-candles"></i>{{/if}}
+                            {{#if heroPoints.one}}<i class="fa-sharp fa-light fa-dice-d20"></i>{{/if}}
+                            {{#if heroPoints.two}}<i class="fa-sharp fa-light fa-dice-d20"></i>{{/if}}
+                            {{#if heroPoints.three}}<i class="fa-sharp fa-light fa-dice-d20"></i>{{/if}}
+                        </div>
+                    </div>
+                    <div style="flex-grow: 0.5;"></div>
+                {{/each}}
+            </div>
+            <div style="display: flex; flex: 1; min-height: 0;">
+                <div style="flex-grow: 1;"></div>
+                {{#if hasFocusedImg}}
+                    <div class="wog-encounter-image-container">
+                        <img class="wog-encounter-image" src="{{focusedImg}}" />
+                    </div>
+                {{/if}}
+                <div style="flex-grow: 1;"></div>
+            </div>
+        </div>
+    {{/if}}
+</div>
