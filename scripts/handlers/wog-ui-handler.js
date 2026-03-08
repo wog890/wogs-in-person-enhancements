@@ -1,9 +1,10 @@
 import { MODULE_ID } from "../main.js"
 import { logToConsole } from "../utils.js"
-import { WogDisplayScreen } from "../wog-display-screen.js"
+import { WogDisplayScreen } from "../ui/wog-display-screen.js"
 import { FLAGS, WogFlagHandler } from "./wog-flag-handler.js"
 import { SETTINGS, WogSettingHandler } from "./wog-setting-handler.js"
 import { SOCKET_TYPES, WogSocketHandler } from "./wog-socket-handler.js"
+import { WogGMDisplayTabs } from "../ui/wog-gm-display-tabs.js"
 
 
 // PUBLIC -------------------------------------------------------------------------------
@@ -135,6 +136,67 @@ function modifyCharacterSheetPF2e(charSheet, html, data) {
     }
 
     html.find('.dots').append(birthdayHeroPointToggle)
+
+
+    const theme = WogFlagHandler.getActorTheme(charSheet.actor)
+    const themeSection = $(`
+        <div class="subsection theme">
+            <header>
+                <span>Theme</span>
+            </header>
+
+            <div class="form-group">
+                <label>Full Theme</label>
+                <div class="form-fields">
+                    <input type="text" name="theme-full" value="${theme.full}" />
+                    <button type="button" class="wog-file-picker" data-type="audio">
+                    <i class="fas fa-file-import"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Short Clip</label>
+                <div class="form-fields">
+                    <input type="text" name="theme-short" value="${theme.short}" />
+                    <button type="button" class="wog-file-picker" data-type="audio">
+                    <i class="fas fa-file-import"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Volume</label>
+                <div class="form-fields">
+                    <input type="range" name="theme-volume" min="0" max="1" step="0.05" value="${theme.volume}">
+                    <span>${Math.round(theme.volume*100)}%</span>
+                </div>
+            </div>
+        </div>
+    `)
+
+    html.find('.tab.character')?.append(themeSection)
+
+    themeSection.find('.wog-file-picker')?.click(function () {
+        const input = $(this).siblings('input')[0]
+
+        const picker = new foundry.applications.apps.FilePicker({
+            current: input.value,
+            type: 'audio',
+            callback: (path) => {
+                input.value = path
+                input.dispatchEvent(new Event('change'))
+            }
+        }).browse()
+    })
+
+    themeSection.find('input').on('change', async () => {
+        const full = themeSection.find('[name="theme-full"]').val()
+        const short = themeSection.find('[name="theme-short"]').val()
+        const volume = Number(themeSection.find('[name="theme-volume"]').val())
+
+        await charSheet.actor.setFlag(MODULE_ID, FLAGS.ACTOR_THEME, {full, short, volume})
+    })
 }
 
 function modifySceneConfig(sceneConfig) {
@@ -224,6 +286,7 @@ function modifySceneControls(controls) {
                     if (tokens.length <= 0) return
                     const token = tokens[0]
                     if (token.actor.type !== 'character') return
+                    WogGMDisplayTabs.instance.addPlayerActorToTracker(token.actor.id)
                     WogSocketHandler.getSocketHandler().emit(SOCKET_TYPES.ADD_FOCUSED_ACTOR, token.actor.id)
                 }
             },
@@ -239,6 +302,7 @@ function modifySceneControls(controls) {
                     if (tokens.length <= 0) return
                     const token = tokens[0]
                     if (token.actor.type !== 'character') return
+                    WogGMDisplayTabs.instance.removePlayerActorFromTracker(token.actor.id)
                     WogSocketHandler.getSocketHandler().emit(SOCKET_TYPES.REMOVE_FOCUSED_ACTOR, token.actor.id)
                 }
             },

@@ -1,6 +1,6 @@
-import { WogFlagHandler } from "./handlers/wog-flag-handler.js"
-import { SETTINGS, WogSettingHandler } from "./handlers/wog-setting-handler.js"
-import { MODULE_ID } from "./main.js"
+import { WogFlagHandler } from "../handlers/wog-flag-handler.js"
+import { SETTINGS, WogSettingHandler } from "../handlers/wog-setting-handler.js"
+import { MODULE_ID } from "../main.js"
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
 
 
@@ -88,10 +88,6 @@ export class WogDisplayScreen extends HandlebarsApplicationMixin(ApplicationV2) 
         this.render()
     }
 
-    saveCurrentPlayerActorTrackerLayout() {
-        game.settings.set(MODULE_ID, SETTINGS.DEFAULT_FOCUSED_ACTORS, [...this._playerActorTracker])
-    }
-
     showImage(img) {
         this._showToPlayersURL = img
         this.render()
@@ -167,7 +163,7 @@ export class WogDisplayScreen extends HandlebarsApplicationMixin(ApplicationV2) 
 
             if (actor) {
                 const heroPoints = actor.system.resources?.heroPoints?.value ?? 0
-                focusedPlayerActors.push({
+                focusedPlayerActors.unshift({
                     name: actor.name,
                     heroPoints: {
                         birthday: WogFlagHandler.getActorBirthdayHeroPoint(actor),

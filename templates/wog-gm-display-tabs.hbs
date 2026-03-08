@@ -1,0 +1,65 @@
+<div style="display: flex; flex-direction: column;">
+    <div style="display: flex;">
+        {{#each focusedPlayerActors}}
+            <div style="flex-grow: 0.5;"></div>
+            <div class="wog-focused-actor for-gm">
+                {{name}}
+                <div style="display: flex; font-size: 1rem; gap: 0.3rem;">
+                    <button data-action="toggleHeroBirthdayPoint" data-actor-id="{{id}}" data-hero="{{heroPoints.birthday}}">
+                        <i class="{{#if heroPoints.birthday}}fa-solid{{else}}fa-regular wog-faded-icon{{/if}} fa-cake-candles"></i>
+                    </button>
+                    <button class="wog-hero-point-modifier" data-action="addHeroPoint" data-actor-id="{{id}}">
+                        <i class="fa-sharp fa-light fa-dice-d20 {{#unless heroPoints.one}}wog-faded-icon{{/unless}}"></i>
+                        <i class="fa-sharp fa-light fa-dice-d20 {{#unless heroPoints.two}}wog-faded-icon{{/unless}}"></i>
+                        <i class="fa-sharp fa-light fa-dice-d20 {{#unless heroPoints.three}}wog-faded-icon{{/unless}}"></i>
+                    </button>
+                </div>
+            </div>
+            <div style="flex-grow: 0.5;"></div>
+        {{/each}}
+
+        {{#unless hideControls}}
+            <div style="flex-grow: 0.5;"></div>
+            <div class="wog-focused-actor for-gm">
+                Controls
+                <div style="display: flex; font-size: 1rem; gap: 0.3rem;">
+                    <button type="button" data-action="toggleAddActorList">
+                        <i class="fa-regular fa-user-plus"></i>
+                    </button>
+                    <button type="button" data-action="toggleRemoveActorList">
+                        <i class="fa-regular fa-user-minus"></i>
+                    </button>
+                    {{#if hasActors}}
+                    <button type="button" data-action="saveCurrentActorList">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                    </button>
+                    {{/if}}
+                    <button type="button" data-action="hideControls">
+                        <i class="fa-sharp fa-solid fa-chevron-up"></i>
+                    </button>
+                    <button type="button" data-action="hideGMDisplayTabs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="wog-add-actor-list" class="{{#if startOpen.addActorList}}open{{/if}}">
+                    <hr style="border: none; border-top: 0.1rem solid #7a7971; margin: 0.25rem 0;">
+                    {{#each selectablePlayerActors}}
+                        <button style="font-size: 1.2rem;" type="button" data-action="addActorToDisplayTabs" data-actor-id="{{id}}">
+                            {{name}}
+                        </button>
+                    {{/each}}
+                </div>
+                <div id="wog-remove-actor-list" class="{{#if startOpen.removeActorList}}open{{/if}}">
+                    <hr style="border: none; border-top: 0.1rem solid #7a7971; margin: 0.25rem 0;">
+                    {{#each removablePlayerActors}}
+                        <button style="font-size: 1.2rem;" type="button" data-action="removeActorFromDisplayTabs" data-actor-id="{{id}}">
+                            {{name}}
+                        </button>
+                    {{/each}}
+                </div> 
+            </div>
+            <div style="flex-grow: 0.5;"></div>
+        {{/unless}}
+
+    </div>
+</div>

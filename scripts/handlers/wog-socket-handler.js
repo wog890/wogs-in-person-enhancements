@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../main.js"
 import { logToConsole } from "../utils.js"
-import { WogDisplayScreen } from "../wog-display-screen.js"
+import { WogDisplayScreen } from "../ui/wog-display-screen.js"
 import { WogSettingHandler } from "./wog-setting-handler.js"
 
 
@@ -11,7 +11,6 @@ export const SOCKET_TYPES = {
     CLEAR_SHOWN_IMAGE: 'clear-shown-image',
     REMOVE_FOCUSED_ACTOR: 'remove-focused-actor',
     REPLACE_FOCUSED_ACTOR: 'replace-focused-actor',
-    SAVE_CURRENT_FOCUSED_ACTOR_LIST: 'save-current-focused-actor-list',
     SHOW_IMAGE: 'show-image',
 }
 
@@ -52,7 +51,6 @@ export class WogSocketHandler {
                 case SOCKET_TYPES.ADD_FOCUSED_ACTOR: this.#addFocusedPlayerActor(payload); break
                 case SOCKET_TYPES.CLEAR_SHOWN_IMAGE: this.#clearImageShownOnDisplayScreen(); break;
                 case SOCKET_TYPES.REMOVE_FOCUSED_ACTOR: this.#removeFocusedPlayerActor(payload); break;
-                case SOCKET_TYPES.SAVE_CURRENT_FOCUSED_ACTOR_LIST: this.#saveCurrentFocusedActorList(); break;
                 case SOCKET_TYPES.SHOW_IMAGE: this.#showImageOnDisplayScreen(payload); break;
                 default: throw new Error(`${MODULE_ID} | Unknown socket type [[${type}]]`)
             }
@@ -88,11 +86,6 @@ export class WogSocketHandler {
     #removeFocusedPlayerActor(actorId) {
         if (!WogSettingHandler.isDisplayUser()) return false
         WogDisplayScreen.instance.removePlayerActorFromTracker(actorId)
-    }
-
-    #saveCurrentFocusedActorList() {
-        if (!WogSettingHandler.isDisplayUser()) return false
-        WogDisplayScreen.instance.saveCurrentPlayerActorTrackerLayout()
     }
 
     #showImageOnDisplayScreen(imgSrc) {

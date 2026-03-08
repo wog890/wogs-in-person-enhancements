@@ -4,6 +4,7 @@ import { MODULE_ID } from "../main.js"
 // EXPORTS --------------------------------------------------------------------------------
 
 export const FLAGS = {
+    ACTOR_THEME: 'actor-theme',
     BIRTHDAY_HERO_POINT: 'birthday-hero-point',
     SCENE_TYPE: 'scene-type',
     SPLASH_IMAGE: 'splash-image',
@@ -27,6 +28,10 @@ export class WogFlagHandler {
      */
     static getActorBirthdayHeroPoint(actor) {
         return actor.getFlag(MODULE_ID, FLAGS.BIRTHDAY_HERO_POINT) ?? false
+    }
+
+    static getActorTheme(actor) {
+        return actor.getFlag(MODULE_ID, FLAGS.ACTOR_THEME) ?? {full: '', short: '', volume: 0.4}
     }
 
     /**
@@ -62,6 +67,10 @@ export class WogFlagHandler {
      */
     static setActorBirthdayHeroPoints(actor, flag) {
         actor.setFlag(MODULE_ID, FLAGS.BIRTHDAY_HERO_POINT, flag)
+    }
+
+    static setActorTheme(actor, theme) {
+        actor.setFlag(MODULE_ID, FLAGS.ACTOR_THEME, theme)
     }
 
 

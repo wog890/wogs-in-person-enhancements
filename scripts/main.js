@@ -1,8 +1,9 @@
 import { WogFlagHandler } from "./handlers/wog-flag-handler.js"
 import { SETTINGS, WogSettingHandler } from "./handlers/wog-setting-handler.js"
-import { SOCKET_TYPES, WogSocketHandler } from "./handlers/wog-socket-handler.js"
+import { WogSocketHandler } from "./handlers/wog-socket-handler.js"
 import { hideAndBlockUI, registerAfterInitUIModifiers, registerAfterReadyUIModifiers } from "./handlers/wog-ui-handler.js"
-import { WogDisplayScreen } from "./wog-display-screen.js"
+import { WogDisplayScreen } from "./ui/wog-display-screen.js"
+import { WogGMDisplayTabs } from "./ui/wog-gm-display-tabs.js"
 
 
 export const MODULE_ID = 'wogs-in-person-enhancements'
@@ -74,6 +75,7 @@ function onReady() {
 
     if (WogSettingHandler.isTabletopUser()) canvas.draw()
     if (WogSettingHandler.isDisplayUser()) WogDisplayScreen.openDisplayScreen()
+    if (game.user.isGM) WogGMDisplayTabs.addGMDisplayTabs()
 }
 
 function onLibWrapperReady() {}
