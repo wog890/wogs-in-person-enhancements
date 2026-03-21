@@ -13,6 +13,18 @@
                         <i class="fa-sharp fa-light fa-dice-d20 {{#unless heroPoints.two}}wog-faded-icon{{/unless}}"></i>
                         <i class="fa-sharp fa-light fa-dice-d20 {{#unless heroPoints.three}}wog-faded-icon{{/unless}}"></i>
                     </button>
+                    {{#if hasSyncedActors}}
+                        <button data-action="toggleSyncedActorList" data-actor-id="{{id}}"><i class="fa-duotone fa-solid fa-swap"></i></button>
+                    {{/if}}
+                </div>
+                <div class="wog-synced-actor-list" id="wog-synced-actor-list-{{id}}">
+                    <hr style="border: none; border-top: 0.1rem solid #7a7971; margin: 0.25rem 0;">
+                    {{#each syncedActors}}
+                        <button style="font-size: 1.2rem;" type="button" data-action="swapActors"
+                                data-actor-id-from="{{idFrom}}" data-actor-id-to="{{idTo}}">
+                            {{nameTo}}
+                        </button>
+                    {{/each}}
                 </div>
             </div>
             <div style="flex-grow: 0.5;"></div>

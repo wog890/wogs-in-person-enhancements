@@ -88,6 +88,16 @@ export class WogDisplayScreen extends HandlebarsApplicationMixin(ApplicationV2) 
         this.render()
     }
 
+    replacePlayerActorInTracker(fromId, toId) {
+        const newTracker = new Set()
+
+        for (const actorId of this._playerActorTracker) {
+            newTracker.add((actorId === fromId) ? toId : actorId)
+        }
+        this._playerActorTracker = newTracker
+        this.render()
+    }
+
     showImage(img) {
         this._showToPlayersURL = img
         this.render()
@@ -97,6 +107,7 @@ export class WogDisplayScreen extends HandlebarsApplicationMixin(ApplicationV2) 
     // PRIVATE ----------------------------------------------------------------------
 
     _displayHooks
+    _initialized = false
     _playerActorTracker = new Set()
     _popedOutNode
     _showToPlayersURL = ''
@@ -157,6 +168,11 @@ export class WogDisplayScreen extends HandlebarsApplicationMixin(ApplicationV2) 
         const focusedImg = this._showToPlayersURL ?? ''
 
         this._showToPlayersURL = ''
+
+        if (this._playerActorTracker.size === 0 && !this._initialized) {
+            this._playerActorTracker = new Set(WogSettingHandler.getSetting(SETTINGS.DEFAULT_FOCUSED_ACTORS))
+        }
+        this._initialized = true
         
         for (const actorId of this._playerActorTracker) {
             const actor = game.actors.get(actorId)
@@ -185,9 +201,14 @@ export class WogDisplayScreen extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     _setCombatantActiveType(combatant) {
-        combatant.activeType = (combatant.tokenId !== game.combat.combatant.tokenId) ? '' :
-                (combatant.actor.system.details.alliance === 'opposition') ? 'active-enemy' :
-                (combatant.actor.system.details.alliance === 'party') ? 'active-friend' : 'active-neutral'
+        if (!game.combat.combatant) {
+            combatant.activeType = ''
+        }
+        else {
+            combatant.activeType = (combatant.tokenId !== game.combat.combatant.tokenId) ? '' :
+                    (combatant.actor.system.details.alliance === 'opposition') ? 'active-enemy' :
+                    (combatant.actor.system.details.alliance === 'party') ? 'active-friend' : 'active-neutral'
+        }
     }
 
     _setCombatantHealthBar(combatant) {

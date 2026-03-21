@@ -4,17 +4,23 @@
 
 
 #wog-add-actor-list,
-#wog-remove-actor-list {
+#wog-remove-actor-list,
+.wog-synced-actor-list {
     display: none;
     flex-direction: column;
     gap: 0.3rem;
 }
 #wog-add-actor-list.open,
-#wog-remove-actor-list.open {
+#wog-remove-actor-list.open,
+.wog-synced-actor-list.open {
     display: flex;
 }
 
 
+
+.subsection.attributes > ul {
+    grid: 1fr 0fr / repeat(6, 1fr);
+}
 
 .wog-birthday-hero-point-toggle {
     cursor: pointer;

@@ -175,7 +175,46 @@ function modifyCharacterSheetPF2e(charSheet, html, data) {
         </div>
     `)
 
-    html.find('.tab.character')?.append(themeSection)
+    const hasSyncedActors = WogFlagHandler.getActorHasSyncedActors(charSheet.actor)
+    const syncedActors = new Set(WogFlagHandler.getSyncedActors(charSheet.actor))
+    const syncedActorsSection = $(`
+        <div class="subsection synced-actors">
+            <header>
+                <span>Synced Actors</span>
+            </header>
+
+            <div class="form-group">
+                <label>Has Synced Actors</label>
+                <div class="form-fields">
+                    <input type="checkbox" name="has-synced-actors" ${hasSyncedActors ? 'checked' : ''} />
+                </div>
+            </div>
+
+            <div id="to-sync-actor-list" style="flex-direction: column;"></div>
+        </div>
+    `)
+
+    html.find('.tab.character')?.append(themeSection, syncedActorsSection)
+
+    if (hasSyncedActors) {
+        const actorList = syncedActorsSection.find('#to-sync-actor-list')
+
+        game.actors.filter(actor => actor.type === 'character').sort((a, b) => a.name.localeCompare(b.name)).forEach((actor) => {
+            if (actor.id !== charSheet.actor.id) {
+                const actorSelection = $(`
+                    <div class="form-group">
+                        <img src="${actor.img}" style="margin-right: 2rem; max-width: 5rem;" />
+                        <label>${actor.name}</label>
+                        <div class="form-fields">
+                            <input type="checkbox" name="synced-actor-choice-${actor.id}" data-actor-id="${actor.id}"
+                                    ${syncedActors.has(actor.id) ? 'checked' : ''} />
+                        </div>
+                    </div>
+                `)
+                actorList.append(actorSelection)
+            }
+        })
+    }
 
     themeSection.find('.wog-file-picker')?.click(function () {
         const input = $(this).siblings('input')[0]
@@ -196,6 +235,22 @@ function modifyCharacterSheetPF2e(charSheet, html, data) {
         const volume = Number(themeSection.find('[name="theme-volume"]').val())
 
         await charSheet.actor.setFlag(MODULE_ID, FLAGS.ACTOR_THEME, {full, short, volume})
+    })
+
+    syncedActorsSection.find('input').on('change', (event) => {
+        const checked = event.target.checked
+
+        if (event.target.name === 'has-synced-actors') {
+            if (checked !== hasSyncedActors) {
+                WogFlagHandler.setActorHasSyncedActors(charSheet.actor, checked)
+                charSheet.render(true)
+            }
+        } else {
+            debugger
+            const syncActor = game.actors.get(event.target.dataset.actorId)
+            if (checked) WogFlagHandler.addSycnedActor(charSheet.actor, syncActor)
+            else WogFlagHandler.removeSyncedActor(charSheet.actor, syncActor)
+        }
     })
 }
 

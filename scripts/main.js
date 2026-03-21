@@ -1,6 +1,6 @@
 import { WogFlagHandler } from "./handlers/wog-flag-handler.js"
 import { SETTINGS, WogSettingHandler } from "./handlers/wog-setting-handler.js"
-import { WogSocketHandler } from "./handlers/wog-socket-handler.js"
+import { SOCKET_TYPES, WogSocketHandler } from "./handlers/wog-socket-handler.js"
 import { hideAndBlockUI, registerAfterInitUIModifiers, registerAfterReadyUIModifiers } from "./handlers/wog-ui-handler.js"
 import { WogDisplayScreen } from "./ui/wog-display-screen.js"
 import { WogGMDisplayTabs } from "./ui/wog-gm-display-tabs.js"
@@ -26,10 +26,10 @@ Hooks.once('ready', onReady)
 // FUNCTIONS --------------------------------------------------------------------------
 
 function addActorListImgClickDisplayImg() {
-    // document.querySelector('#sidebar-content')?.onclick = (event) => {
-    //     if (!event.target.classList.contains('thumbnail')) return
-    //     WogSocketHandler.getSocketHandler().emit(SOCKET_TYPES.SHOW_IMAGE, event.target.src)
-    // }
+    document.querySelector('#sidebar-content')?.addEventListener('click', (event) => {
+        if (!event.target.classList.contains('thumbnail')) return
+        WogSocketHandler.getSocketHandler().emit(SOCKET_TYPES.SHOW_IMAGE, event.target.src)
+    })
 }
 
 function blockZoom() {
@@ -41,6 +41,18 @@ function blockZoom() {
         }
         await wrapper(...args)
     }, 'WRAPPER')
+}
+
+function onActorUpdate(actor) {
+    if (!game.user.isGM) return
+    if (!WogGMDisplayTabs.instance.isActorActive(actor.id)) return
+    if (!WogFlagHandler.getActorHasSyncedActors(actor)) return
+
+    WogFlagHandler.getSyncedActors(actor).map((actorId) => game.actors.get(actorId)).forEach((syncedActor) => {
+        syncedActor.update({
+            'system.resources.heroPoints.value': actor.system.resources.heroPoints.value
+        })
+    })
 }
 
 function onCanvasReady() {
@@ -72,6 +84,8 @@ function onReady() {
     blockZoom()
 
     Hooks.on('canvasReady', onCanvasReady)
+    Hooks.on('updateToken', onTokenUpdate)
+    Hooks.on('updateActor', onActorUpdate)
 
     if (WogSettingHandler.isTabletopUser()) canvas.draw()
     if (WogSettingHandler.isDisplayUser()) WogDisplayScreen.openDisplayScreen()
@@ -79,3 +93,15 @@ function onReady() {
 }
 
 function onLibWrapperReady() {}
+
+async function onTokenUpdate(token, changes, options, userId) {
+    const combat = game.combat
+    if (!('hidden' in changes) || !game.user.isGM || !combat) return
+
+    const combatant = combat.combatants.find((c) => c.tokenId === token.id)
+    const actor = game.actors.get(token.actorId)
+    if (!combatant || !actor || actor.type === 'character') return
+
+    if (combatant.hidden === changes.hidden) return
+    await combatant.update({hidden: changes.hidden})
+}

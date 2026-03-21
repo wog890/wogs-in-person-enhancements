@@ -51,6 +51,7 @@ export class WogSocketHandler {
                 case SOCKET_TYPES.ADD_FOCUSED_ACTOR: this.#addFocusedPlayerActor(payload); break
                 case SOCKET_TYPES.CLEAR_SHOWN_IMAGE: this.#clearImageShownOnDisplayScreen(); break;
                 case SOCKET_TYPES.REMOVE_FOCUSED_ACTOR: this.#removeFocusedPlayerActor(payload); break;
+                case SOCKET_TYPES.REPLACE_FOCUSED_ACTOR: this.#replaceFocusedPlayerActor(payload); break;
                 case SOCKET_TYPES.SHOW_IMAGE: this.#showImageOnDisplayScreen(payload); break;
                 default: throw new Error(`${MODULE_ID} | Unknown socket type [[${type}]]`)
             }
@@ -86,6 +87,17 @@ export class WogSocketHandler {
     #removeFocusedPlayerActor(actorId) {
         if (!WogSettingHandler.isDisplayUser()) return false
         WogDisplayScreen.instance.removePlayerActorFromTracker(actorId)
+    }
+
+    /**
+     * 
+     * @param {Object} payload 
+     * @param {String} payload.from Actor id that should be removed
+     * @param {String} payload.to Actor id that shoud be added
+     */
+    #replaceFocusedPlayerActor(payload) {
+        if (!WogSettingHandler.isDisplayUser()) return false
+        WogDisplayScreen.instance.replacePlayerActorInTracker(payload.from, payload.to)
     }
 
     #showImageOnDisplayScreen(imgSrc) {

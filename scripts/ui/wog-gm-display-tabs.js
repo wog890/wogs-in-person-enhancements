@@ -18,9 +18,11 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
             hideGMDisplayTabs: WogGMDisplayTabs.hideGMDisplayTabs,
             removeActorFromDisplayTabs: WogGMDisplayTabs.removeActorFromDisplayTabs,
             saveCurrentActorList: WogGMDisplayTabs.saveCurrentActorList,
+            swapActors: WogGMDisplayTabs.swapActors,
             toggleAddActorList: WogGMDisplayTabs.toggleAddActorList,
             toggleHeroBirthdayPoint: WogGMDisplayTabs.toggleHeroBirthdayPoint,
             toggleRemoveActorList: WogGMDisplayTabs.toggleRemoveActorList,
+            toggleSyncedActorList: WogGMDisplayTabs.toggleSyncedActorList,
         },
         classes: ['wog-gm-display-tabs'],
         id: 'wog-gm-display-tabs',
@@ -69,6 +71,10 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
         WogGMDisplayTabs.instance.render()
 
         if (!theme?.short) return
+        for (const sound of game.audio.playing.values()) {
+            if (sound.src === theme.short) return
+        }
+
         AudioHelper.play({
             autoplay: true,
             channel: 'music',
@@ -100,6 +106,15 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
         ui.notifications.success(`Current focused actor list saved as default.`)
     }
 
+    static swapActors(event, target) {
+        WogGMDisplayTabs.instance.swapPlayerActorsFromTracker(target.dataset.actorIdFrom, target.dataset.actorIdTo)
+        WogSocketHandler.getSocketHandler().emit(SOCKET_TYPES.REPLACE_FOCUSED_ACTOR, {
+            from: target.dataset.actorIdFrom, to: target.dataset.actorIdTo
+        })
+
+        WogGMDisplayTabs.instance.render()
+    }
+
     /**
      * 
      * @param {*} event 
@@ -124,6 +139,10 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
         document.querySelector('#wog-remove-actor-list')?.classList.toggle('open')
     }
 
+    static toggleSyncedActorList(event, target) {
+        document.querySelector(`#wog-synced-actor-list-${target.dataset.actorId}`)?.classList.toggle('open')
+    }
+
 
     // PUBLIC -----------------------------------------------------------------------
 
@@ -133,7 +152,6 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
     
     addPlayerActorToTracker(actorId) {
         this._playerActorTracker.add(actorId)
-        this.render()
     }
 
     /** @override */
@@ -145,14 +163,27 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
         return super.close(options)
     }
 
+    isActorActive(actorId) {
+        return this._playerActorTracker.has(actorId)
+    }
+
     removePlayerActorFromTracker(actorId) {
         this._playerActorTracker.delete(actorId)
-        this.render()
+    }
+
+    swapPlayerActorsFromTracker(fromId, toId) {
+        const newTracker = new Set()
+
+        for (const actorId of this._playerActorTracker) {
+            newTracker.add((actorId === fromId) ? toId : actorId)
+        }
+        this._playerActorTracker = newTracker
     }
 
 
     // PRIVATE ----------------------------------------------------------------------
 
+    _initialized = false
     _displayHooks
     _playerActorTracker = new Set()
 
@@ -195,9 +226,10 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
         const startOpen = this.startOpen
         this.startOpen = {}
 
-        if (this._playerActorTracker.size === 0) {
+        if (this._playerActorTracker.size === 0 && !this._initialized) {
             this._playerActorTracker = new Set(WogSettingHandler.getSetting(SETTINGS.DEFAULT_FOCUSED_ACTORS))
         }
+        this._initialized = true
         
         for (const actorId of this._playerActorTracker) {
             const actor = game.actors.get(actorId)
@@ -205,8 +237,12 @@ export class WogGMDisplayTabs extends HandlebarsApplicationMixin(ApplicationV2) 
             if (actor) {
                 const heroPoints = actor.system.resources?.heroPoints?.value ?? 0
                 focusedPlayerActors.push({
+                    hasSyncedActors: WogFlagHandler.getActorHasSyncedActors(actor),
                     id: actorId,
                     name: actor.name,
+                    syncedActors: WogFlagHandler.getSyncedActors(actor).map((toActorId) => {
+                        return {idFrom: actorId, idTo: toActorId, nameTo: game.actors.get(toActorId).name}
+                    }),
                     heroPoints: {
                         birthday: WogFlagHandler.getActorBirthdayHeroPoint(actor),
                         one: (heroPoints > 0),
